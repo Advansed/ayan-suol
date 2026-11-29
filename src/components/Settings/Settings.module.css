@@ -184,11 +184,11 @@
 }
 
 .settingItem:hover {
-  background: #f5f7fb;
+  background: var(--gvr-primary-soft);
 }
 
 .settingItem:active {
-  background-color: #eef1f7;
+  background: var(--gvr-primary-soft);
 }
 
 .settingIcon {
@@ -256,11 +256,15 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  background-color: #e8ebf0;
-  border: 1px solid #d5dae3;
+  background: var(--gvr-bg);
+  border: 1px solid var(--gvr-border);
   border-radius: 14px;
   padding: 5px;
   margin-bottom: 10px;
+}
+
+.planSwitcher {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .roleContainer {
@@ -283,34 +287,34 @@
 }
 
 .roleItem:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--gvr-primary-soft);
 }
 
 .roleActive {
-  background-color: #1e2a44;
-  border-color: #1e2a44;
-  box-shadow: 0 4px 12px rgba(30, 42, 68, 0.28);
+  background: var(--gvr-primary);
+  border-color: var(--gvr-primary);
+  box-shadow: none;
 }
 
 .roleActive .roleText {
-  color: #fff;
+  color: var(--gvr-primary-ink);
   font-weight: 700;
 }
 
 .roleActive .roleIcon {
-  color: #fff;
+  color: var(--gvr-primary-ink);
 }
 
 .roleIcon {
   font-size: 1.15em;
-  color: #5a6478;
+  color: var(--gvr-text-muted);
   flex-shrink: 0;
 }
 
 .roleText {
   font-size: 0.9em;
   font-weight: 600;
-  color: #5a6478;
+  color: var(--gvr-text-secondary);
   white-space: nowrap;
 }
 

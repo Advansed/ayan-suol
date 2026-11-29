@@ -51,8 +51,8 @@
   height: 44px;
   border: 1px solid transparent;
   border-radius: 12px;
-  background: #f0f3f8;
-  color: var(--gvr-text, #1a1f2e);
+  background: var(--gvr-bg);
+  color: var(--gvr-text);
   font-size: 15px;
   font-weight: 600;
   padding: 0 12px;
@@ -65,8 +65,8 @@
 
 .field input:focus {
   outline: none;
-  border-color: var(--gvr-primary, #2b5adc);
-  background: #fff;
+  border-color: var(--gvr-primary);
+  background: var(--gvr-bg);
 }
 
 .field input:disabled {
@@ -104,8 +104,8 @@
   display: flex;
   align-items: center;
   border-radius: 12px;
-  background: #f0f3f8;
-  color: var(--gvr-text, #1a1f2e);
+  background: var(--gvr-bg);
+  color: var(--gvr-text);
   font-size: 15px;
   font-weight: 600;
   padding: 0 12px;
@@ -139,8 +139,8 @@
   gap: 12px;
   padding: 14px;
   border-radius: 16px;
-  background: #eef8f2;
-  border: 1px solid #b7e0c8;
+  background: var(--gvr-success-soft);
+  border: 1px solid rgba(46, 229, 154, 0.28);
 }
 
 .secureIcon {
@@ -182,8 +182,8 @@
 .error {
   padding: 10px 12px;
   border-radius: 12px;
-  background: #fdecec;
-  color: #c62828;
+  background: rgba(255, 107, 107, 0.12);
+  color: var(--gvr-danger, #ff6b6b);
   font-size: 13px;
   font-weight: 600;
 }
@@ -216,13 +216,13 @@
 }
 
 .cancelBtn {
-  background: #fff;
-  color: #c62828;
-  border: 1.5px solid #f0c4c4;
+  background: transparent;
+  color: var(--gvr-danger, #ff6b6b);
+  border: 1.5px solid rgba(255, 107, 107, 0.45);
 }
 
 .cancelBtn:hover {
-  background: #fdf2f2;
+  background: rgba(255, 107, 107, 0.12);
 }
 
 @media (max-width: 480px) {

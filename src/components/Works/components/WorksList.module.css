@@ -254,6 +254,27 @@
   font-size: 13px;
 }
 
+.emptyAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  height: 42px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--gvr-primary);
+  color: var(--gvr-primary-ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.emptyAction:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 @media (max-width: 767px) {
   .pageTitle {
     font-size: 20px;

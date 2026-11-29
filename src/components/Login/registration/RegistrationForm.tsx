@@ -53,6 +53,7 @@ const StepPersonalInfo: React.FC<{
     Boolean(f.birthDate?.trim()) &&
     Boolean(f.birthPlace?.trim()) &&
     (f.gender === 'male' || f.gender === 'female') &&
+    (f.userType === 1 || f.userType === 2) &&
     Boolean(f.phone?.trim()) &&
     Boolean(f.consentPersonalData) &&
     Boolean(f.consentUserAgreement) &&
@@ -106,6 +107,37 @@ const StepPersonalInfo: React.FC<{
         void reg.submitStep()
       }}
     >
+      <p className="auth-step-lead">{t('stepDataHint')}</p>
+
+      <section className="auth-section" aria-labelledby="reg-role-label">
+        <div className="auth-label" id="reg-role-label">
+          {t('roleLabel')}
+        </div>
+        <div className="auth-gender-tabs" role="radiogroup" aria-labelledby="reg-role-label">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={f.userType === 1}
+            className={f.userType === 1 ? 'auth-gender-tab is-active' : 'auth-gender-tab'}
+            onClick={() => reg.updateFormData('userType', 1)}
+          >
+            {t('roleShip')}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={f.userType === 2}
+            className={f.userType === 2 ? 'auth-gender-tab is-active' : 'auth-gender-tab'}
+            onClick={() => reg.updateFormData('userType', 2)}
+          >
+            {t('roleDrive')}
+          </button>
+        </div>
+        <p className="auth-hint">
+          {f.userType === 2 ? t('roleDriveHint') : f.userType === 1 ? t('roleShipHint') : t('rolePickHint')}
+        </p>
+      </section>
+
       <section className="auth-section" aria-labelledby="reg-sec-personal">
         <h2 id="reg-sec-personal" className="auth-section-title">
           {t('personal')}
@@ -414,6 +446,7 @@ const StepVerification: React.FC<{ reg: UseRegReturn }> = memo(({ reg }) => {
       <p className="auth-step-lead">
         {otpTransport === 'telegram' ? t('otpTelegramTitle') : t('otpSmsTitle')}
       </p>
+      <p className="auth-hint auth-hint-center">{t('stepCodeHint')}</p>
       <p className="auth-hint auth-hint-center">{reg.formData.phone || ''}</p>
 
       <div className="auth-pin-row">

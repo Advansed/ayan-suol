@@ -124,6 +124,12 @@ const WorksListInner: React.FC<WorksListProps> = ({
           <p className={styles.emptyHint}>
             {works.length === 0 ? resolvedEmptyHint : t('emptyFilterHint')}
           </p>
+          {works.length === 0 && onRefresh && (
+            <button type="button" className={styles.emptyAction} onClick={handleRefresh} disabled={refreshing}>
+              <RefreshCw size={16} strokeWidth={2} />
+              {t('refresh')}
+            </button>
+          )}
         </div>
       ) : (
         visible.map((work) => (

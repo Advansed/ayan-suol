@@ -21,9 +21,12 @@ import { useLoginStore } from '../../Store/loginStore';
 import { intlLocale } from '../../i18n';
 import { useTransportData } from '../../Store/transportStore';
 import { useCompanyData } from '../../Store/companyStore';
+import { useAppPlan } from '../../plan';
 import { useAccountData } from '../../Store/accountStore';
-import { isExecutorRole } from '../../Store/roles';
+import { isDispatcher, isExecutorRole } from '../../Store/roles';
 import { PanelFrame } from '../../layout/PanelFrame';
+import { DispatcherDesk } from './DispatcherDesk';
+import { CarrierDesk } from './CarrierDesk';
 import styles from './HomePage.module.css';
 
 type ActivityItem = {
@@ -49,6 +52,7 @@ export const HomePage: React.FC = () => {
   const accountData = useAccountData();
   const transport = useTransportData();
   const company = useCompanyData();
+  const basic = useAppPlan() === 'basic';
 
   const isCarrier = isExecutorRole(userType);
   const displayName = name?.trim() || 'Пользователь';
@@ -88,8 +92,11 @@ export const HomePage: React.FC = () => {
         path: '/profile',
       },
     ];
-    return items.filter((i) => !i.roles || i.roles.includes(userType));
-  }, [transport, company, isCarrier, userType, t]);
+    return items.filter((i) => {
+      if (basic && i.id === 'verified') return false;
+      return !i.roles || i.roles.includes(userType);
+    });
+  }, [transport, company, isCarrier, userType, t, basic]);
 
   const doneCount = checklist.filter((i) => i.done).length;
   const progress = checklist.length ? Math.round((doneCount / checklist.length) * 100) : 0;
@@ -104,9 +111,25 @@ export const HomePage: React.FC = () => {
   const tripCount = ratings?.invoices ?? ratings?.orders ?? 0;
   const reviewHint = tripCount ? t('reviews', { count: tripCount }) : t('noTrips');
 
+  if (isDispatcher(userType)) {
+    return <DispatcherDesk />;
+  }
+
+  if (userType === 2) {
+    return <CarrierDesk />;
+  }
+
   return (
     <PanelFrame title={t('welcome', { name: displayName })} bare>
       <div className={styles.page}>
+        <section className={styles.guide}>
+          <h2 className={styles.guideTitle}>{t('guideTitle')}</h2>
+          <ol className={styles.guideList}>
+            <li>{t('guideCustomer1')}</li>
+            <li>{t('guideCustomer2')}</li>
+            <li>{t('guideCustomer3')}</li>
+          </ol>
+        </section>
         <div className={styles.stats}>
           <div className={styles.statCard}>
             <div className={styles.statHead}>
@@ -119,6 +142,7 @@ export const HomePage: React.FC = () => {
             <div className={styles.spark} aria-hidden />
           </div>
 
+          {!basic && (
           <div className={styles.statCard}>
             <div className={styles.statHead}>
               <span className={styles.statLabel}>
@@ -134,6 +158,7 @@ export const HomePage: React.FC = () => {
                 : t('remainingDue', { amount: `${pendingPayout.toLocaleString(intlLocale())} ₽` })}
             </div>
           </div>
+          )}
 
           <div className={styles.statCard}>
             <div className={styles.statHead}>
@@ -175,7 +200,7 @@ export const HomePage: React.FC = () => {
               </button>
             </div>
             <ul className={styles.activityList}>
-              {DEMO_ACTIVITY.map((item) => {
+              {DEMO_ACTIVITY.filter((item) => !basic || item.id !== 'payout').map((item) => {
                 const Icon = item.icon;
                 return (
                   <li key={item.id} className={styles.activityItem}>

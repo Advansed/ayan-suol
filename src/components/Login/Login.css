@@ -437,7 +437,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--auth-field);
-  color: var(--auth-text);
+  color: #1a1d26;
   font-size: 15px;
   line-height: 1.2;
   outline: none;
@@ -461,7 +461,8 @@
 .auth-dadata .react-dadata__suggestion {
   font-size: 14px;
   padding: 10px 14px;
-  color: var(--auth-text);
+  color: #1a1d26;
+  background: #fff;
 }
 
 .auth-dadata .react-dadata__suggestion--current,
@@ -1022,7 +1023,7 @@
   border: 1px solid var(--gvr-border, #e6ebf2);
   border-radius: 999px;
   background: #fff;
-  color: var(--gvr-text-secondary, #5c6578);
+  color: #5c6578;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;

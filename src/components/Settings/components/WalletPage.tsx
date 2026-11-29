@@ -728,9 +728,9 @@ export const WalletPage: React.FC<WalletPageProps> = ({
       )}
 
       {(showTopUp || topup) && (
-        <div className={topup ? undefined : walletStyles.modalOverlay} role="presentation" onClick={topup ? undefined : closeTopUp}>
+        <div className={topup ? walletStyles.topupWrap : walletStyles.modalOverlay} role="presentation" onClick={topup ? undefined : closeTopUp}>
           <div
-            className={walletStyles.modalDialog}
+            className={topup ? walletStyles.topupCard : walletStyles.modalDialog}
             role="dialog"
             aria-modal="true"
             aria-labelledby="topup-title"

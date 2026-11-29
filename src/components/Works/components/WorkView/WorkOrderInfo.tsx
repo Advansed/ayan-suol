@@ -17,6 +17,7 @@ import {
 import { WorkInfo, WorkStatus } from '../../types';
 import { getWorkCustomerName, workFormatters } from '../../utils';
 import { normalizeWorkStatus } from '../../statusFlow';
+import { useAppPlan } from '../../../../plan';
 import {
   fleetSlots,
   formatPhonePretty,
@@ -52,6 +53,7 @@ const PAYMENT_TEXT_KEY: Record<PaymentLevel, string> = {
 
 export const WorkOrderInfo: React.FC<WorkOrderInfoProps> = ({ work, onMapClick }) => {
   const { t } = useTranslation('works');
+  const basic = useAppPlan() === 'basic';
   const price = work.currentOffer?.price ?? work.price;
   const weight = work.currentOffer?.weight ?? work.weight;
   const volume = work.currentOffer?.volume ?? work.volume;
@@ -90,6 +92,7 @@ export const WorkOrderInfo: React.FC<WorkOrderInfoProps> = ({ work, onMapClick }
 
   return (
     <div className={styles.stack}>
+      {!basic && (
       <section className={`${styles.card} ${styles.payCard} ${styles[`pay_${payment}`]}`}>
         <div className={styles.payHead}>
           <div className={`${styles.payLight} ${styles[`light_${payment}`]}`} aria-hidden>
@@ -124,6 +127,7 @@ export const WorkOrderInfo: React.FC<WorkOrderInfoProps> = ({ work, onMapClick }
           </div>
         )}
       </section>
+      )}
 
       {slots && (
         <section className={styles.card}>
@@ -237,7 +241,7 @@ export const WorkOrderInfo: React.FC<WorkOrderInfoProps> = ({ work, onMapClick }
             <div className={styles.phoneLocked}>
               <Lock size={16} strokeWidth={2} />
               <span>+7 900 •••-••-••</span>
-              <em>{t('phoneAfter')}</em>
+              <em>{basic ? t('phoneAfterTrip', { defaultValue: 'Откроется после старта рейса' }) : t('phoneAfter')}</em>
             </div>
           )}
         </section>

@@ -53,6 +53,18 @@ export const MOBILE_TABS: NavItem[] = [
   { id: 'profile', label: 'Профиль', path: '/profile', icon: User },
 ];
 
+const DISPATCHER_NAV: Record<string, string> = {
+  home: 'desk',
+  feed: 'requests',
+  vehicles: 'transport',
+  chats: 'comms',
+};
+
+export function navLabelId(id: string, userType: number): string {
+  if (userType !== 3) return id;
+  return DISPATCHER_NAV[id] ?? id;
+}
+
 export function filterNavByRole(items: NavItem[], userType: number, plan: 'basic' | 'pro' = 'pro'): NavItem[] {
   return items.filter((item) => {
     if (item.roles && !item.roles.includes(userType)) return false;

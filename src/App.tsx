@@ -33,6 +33,7 @@ import { StubPage } from './pages/Stub/StubPage';
 import { PartnersPage } from './pages/Partners/PartnersPage';
 
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
+const GuidePage = lazy(() => import('./pages/Guide/GuidePage'));
 const AccountDeletionPage = lazy(() => import('./pages/AccountDeletion/AccountDeletionPage'));
 const PublicStatsPage = lazy(() => import('./pages/Landing/PublicStatsPage'));
 
@@ -160,6 +161,11 @@ const AppContent: React.FC = () => {
         <Route exact path="/privacy">
           <Suspense fallback={null}>
             <PrivacyPage />
+          </Suspense>
+        </Route>
+        <Route exact path="/guide">
+          <Suspense fallback={null}>
+            <GuidePage />
           </Suspense>
         </Route>
         <Route exact path="/consent">

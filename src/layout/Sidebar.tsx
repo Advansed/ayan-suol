@@ -1,10 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
-import { FOOTER_NAV, MAIN_NAV, filterNavByRole, isNavActive } from './navConfig';
+import { FOOTER_NAV, MAIN_NAV, filterNavByRole, isNavActive, navLabelId } from './navConfig';
 import { useLoginStore } from '../Store/loginStore';
 import { useAppPlan } from '../plan';
-import { roleLabel } from '../Store/roles';
+import { isDispatcher, roleLabel } from '../Store/roles';
 import { useResolvedImageSrc } from '../utils/fileUpload';
 import styles from './Sidebar.module.css';
 
@@ -26,6 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ userType, pathname, onNavigate
   const displayName = name?.trim() || t('user');
   const initial = displayName.charAt(0).toUpperCase() || 'П';
   const role = roleLabel(userType);
+  const dispatcher = isDispatcher(userType);
 
   return (
     <aside className={`${styles.sidebar} ${compact ? styles.compact : ''}`}>
@@ -39,7 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ userType, pathname, onNavigate
         />
         <div className={styles.brandText}>
           <div className={styles.brandTitle}>ПАЙЦЗА</div>
-          <div className={styles.brandSubtitle}>{t('brandSubtitle')}</div>
+          <div className={styles.brandSubtitle}>{dispatcher ? t('nav:cabinetDispatcher') : t('brandSubtitle')}</div>
         </div>
       </div>
 
@@ -51,11 +52,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ userType, pathname, onNavigate
             <NavLink
               key={item.id}
               to={item.path}
+              exact={item.path === '/'}
               className={`${styles.navItem} ${active ? styles.active : ''}`}
               onClick={onNavigate}
             >
               <Icon size={19} strokeWidth={1.85} className={styles.navIcon} />
-              <span className={styles.navLabel}>{t(`nav:${item.id}`)}</span>
+              <span className={styles.navLabel}>{t(`nav:${navLabelId(item.id, userType)}`)}</span>
               {active && <span className={styles.activeDot} aria-hidden />}
               {!active && item.alert && <span className={styles.alertDot} aria-label={t('attention')} />}
             </NavLink>
@@ -71,11 +73,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ userType, pathname, onNavigate
             <NavLink
               key={item.id}
               to={item.path}
+              exact={item.path === '/'}
               className={`${styles.navItem} ${active ? styles.active : ''}`}
               onClick={onNavigate}
             >
               <Icon size={19} strokeWidth={1.85} className={styles.navIcon} />
-              <span className={styles.navLabel}>{t(`nav:${item.id}`)}</span>
+              <span className={styles.navLabel}>{t(`nav:${navLabelId(item.id, userType)}`)}</span>
               {active && <span className={styles.activeDot} aria-hidden />}
               {!active && item.alert && <span className={styles.alertDot} aria-label={t('attention')} />}
             </NavLink>

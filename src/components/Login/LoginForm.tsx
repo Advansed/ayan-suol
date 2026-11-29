@@ -107,6 +107,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       <header className="auth-hero">
         <h1 className="auth-hero-title">{t('loginTitle')}</h1>
         <p className="auth-hero-sub">{t('loginSub')}</p>
+        <p className="auth-hint">{t('loginHint')}</p>
       </header>
 
       <form className="auth-form" onSubmit={handleSubmit}>

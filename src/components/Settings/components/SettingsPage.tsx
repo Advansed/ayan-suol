@@ -179,7 +179,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           </div>
           {proUnlocked ? (
-            <div className={styles.roleSwitcher} role="radiogroup" aria-label={t('planTitle', { defaultValue: 'Тариф' })}>
+            <div className={`${styles.roleSwitcher} ${styles.planSwitcher}`} role="radiogroup" aria-label={t('planTitle', { defaultValue: 'Тариф' })}>
               <button
                 type="button"
                 role="radio"

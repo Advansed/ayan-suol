@@ -1,9 +1,9 @@
 .bar {
   position: relative;
   z-index: 1;
-  background: #eef2f8;
-  border-bottom: 1px solid rgba(230, 235, 242, 0.95);
-  color: var(--gvr-text-secondary, #5c6578);
+  background: #0c1828;
+  border-bottom: 1px solid rgba(140, 176, 204, 0.18);
+  color: #8ea3bb;
 }
 
 .inner {

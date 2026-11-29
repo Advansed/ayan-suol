@@ -57,7 +57,7 @@
     height: 40px;
     border-radius: 50%;
     background: var(--gvr-primary);
-    color: #fff;
+    color: var(--gvr-primary-ink, #042216);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -188,12 +188,12 @@
 
 .chat-sent {
     background: var(--gvr-primary);
-    color: #fff;
+    color: var(--gvr-primary-ink, #042216);
     border-bottom-right-radius: 6px;
 }
 
 .chat-receipt {
-    background: #eef1f6;
+    background: #1c2c42;
     color: var(--gvr-text);
     border-bottom-left-radius: 6px;
 }
@@ -348,7 +348,7 @@
     padding: 0.75em 1em;
     font-size: 1em;
     font-family: inherit;
-    color: #333;
+    color: var(--gvr-text);
     resize: none;
     line-height: 1.4;
     min-height: 1.4em;
@@ -365,7 +365,7 @@
     border: none;
     border-radius: 50%;
     background: var(--gvr-primary);
-    color: #fff;
+    color: var(--gvr-primary-ink, #042216);
     display: flex;
     align-items: center;
     justify-content: center;

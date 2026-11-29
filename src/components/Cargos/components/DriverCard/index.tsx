@@ -10,6 +10,8 @@ import { UnloadingCard } from './UnloadingCard';
 import { CompletedCard } from './CompletedCard';
 import { FinalCard } from './FinalCard';
 import { DriverInfo } from '../../../../Store/cargoStore';
+import { useAppPlan } from '../../../../plan';
+import { CargoTripAction } from '../CargoTripAction';
 import { OfferCard } from './OfferCard';
 
 export interface DriverInfoProps {
@@ -35,6 +37,21 @@ export const DriverCard: React.FC<DriverInfoProps> = ({
     onComplete,
     isLoading = false
 }) => {
+    const basic = useAppPlan() === 'basic';
+    if (basic && info.status !== 'Заказано' && info.status !== 'Завершено') {
+        return (
+            <CargoTripAction
+                invoice={info}
+                basic
+                onChat={onChat ?? (() => undefined)}
+                onStartLoading={onStartLoading ?? (() => undefined)}
+                onSend={onSend ?? (() => undefined)}
+                onStartUnloading={onStartUnloading ?? (() => undefined)}
+                onComplete={onComplete ?? (() => undefined)}
+                isLoading={isLoading}
+            />
+        );
+    }
     const inner = (() => {
         switch (info.status) {
             case 'Заказано':

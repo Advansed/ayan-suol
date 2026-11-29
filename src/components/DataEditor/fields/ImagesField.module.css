@@ -9,20 +9,20 @@
   display: block;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--gvr-text-secondary, #374151);
   margin-bottom: 0.5rem;
 }
 
 .imageWrapper {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--gvr-border, #d1d5db);
   border-radius: 8px;
   padding: 12px;
-  background: #fff;
+  background: var(--gvr-bg, #fff);
   transition: border-color 0.2s ease;
 }
 
 .imageWrapper:hover {
-  border-color: #9ca3af;
+  border-color: var(--gvr-border-strong, #9ca3af);
 }
 
 .wrapperError {
@@ -71,8 +71,9 @@
 }
 
 .addButton {
-  --border-color: #d1d5db;
-  --color: #6b7280;
+  --border-color: var(--gvr-border-strong, #d1d5db);
+  --color: var(--gvr-text-secondary, #6b7280);
+  --background: transparent;
   margin-bottom: 8px;
 }
 
@@ -82,7 +83,7 @@
 
 .counter {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--gvr-text-muted, #6b7280);
   text-align: right;
 }
 

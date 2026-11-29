@@ -76,7 +76,7 @@
 .viewBtnActive {
   background: var(--gvr-primary);
   border-color: transparent;
-  color: #fff;
+  color: var(--gvr-primary-ink, #042216);
 }
 
 .refreshBtn {
@@ -123,7 +123,7 @@
   border: none;
   border-radius: 12px;
   background: var(--gvr-primary, #2b5adc);
-  color: #fff;
+  color: var(--gvr-primary-ink, #042216);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -223,7 +223,7 @@
 .tabActive {
   background: var(--gvr-primary);
   border-color: transparent;
-  color: #fff;
+  color: var(--gvr-primary-ink, #042216);
 }
 
 .filterBtn {
@@ -275,6 +275,22 @@
 .emptyHint {
   margin: 0;
   font-size: 13px;
+}
+
+.emptyAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  height: 42px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--gvr-primary);
+  color: var(--gvr-primary-ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 @media (max-width: 767px) {

@@ -36,8 +36,17 @@ fix_nginx_spa() {
     return 0
   fi
 
-  local conf
-  conf="$(grep -Rsl 'server_name' /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | head -1 || true)"
+  local conf="" candidate
+  for candidate in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*; do
+    [ -e "${candidate}" ] || continue
+    case "$(basename "${candidate}")" in
+      *.bak*|*.bak.gvr*) continue ;;
+    esac
+    if grep -q 'server_name' "${candidate}" 2>/dev/null; then
+      conf="${candidate}"
+      break
+    fi
+  done
   if [ -z "${conf}" ] && [ -f /etc/nginx/sites-enabled/default ]; then
     conf=/etc/nginx/sites-enabled/default
   fi
@@ -46,7 +55,10 @@ fix_nginx_spa() {
     return 0
   fi
 
-  sudo cp -a "${conf}" "${conf}.bak.gvr"
+  local backup_dir=/var/backups/nginx
+  local backup="${backup_dir}/$(basename "${conf}").$(date +%Y%m%d%H%M%S).bak"
+  sudo mkdir -p "${backup_dir}"
+  sudo cp -a "${conf}" "${backup}"
   if ! sudo grep -q 'location /payler/' "${conf}"; then
     sudo python3 - "${conf}" <<'PY'
 import pathlib, sys
@@ -83,7 +95,7 @@ PY
     echo "NGINX_RELOADED ${conf}"
   else
     echo "NGINX_TEST_FAILED, restoring"
-    sudo cp -a "${conf}.bak.gvr" "${conf}"
+    sudo cp -a "${backup}" "${conf}"
     return 1
   fi
 }

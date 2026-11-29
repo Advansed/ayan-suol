@@ -232,6 +232,12 @@ const CargosListInner: React.FC<CargosListProps> = ({
             <p className={styles.emptyHint}>
               {cargos.length === 0 ? tc('createFirst') : tc('emptyFilterHint')}
             </p>
+            {cargos.length === 0 && (
+              <button type="button" className={styles.emptyAction} onClick={onCreateNew}>
+                <Plus size={16} strokeWidth={2} />
+                {t('createOrder', { ns: 'home' })}
+              </button>
+            )}
           </div>
         ) : (
           visible.map((cargo) => (

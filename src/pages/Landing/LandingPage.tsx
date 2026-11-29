@@ -3,9 +3,12 @@ import { Link, useHistory, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   Building2,
+  Calendar,
   FileText,
+  MapPin,
   MapPinned,
   Menu,
+  Search,
   ShieldCheck,
   Truck,
   Users,
@@ -15,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { Login, type LoginFormMode } from '../../components/Login'
 import { persistPartnerFromUrl } from '../../components/Login/registration'
 import { LanguageSwitcher } from '../../i18n/LanguageSwitcher'
+import { URL } from '../../Store/api'
 import { CurrencyRatesBar } from './CurrencyRatesBar'
 import styles from './LandingPage.module.css'
 
@@ -51,6 +55,20 @@ const AUDIENCES = [
   { id: 'logistics', icon: Users, title: 'audienceLogistics', text: 'audienceLogisticsText' },
 ]
 
+type CargoHit = {
+  from: string
+  to: string
+  date: string
+  status: 'published' | 'bids' | 'trip' | 'done'
+}
+
+const STATUS_KEY: Record<CargoHit['status'], string> = {
+  published: 'statusPublished',
+  bids: 'statusBids',
+  trip: 'statusTrip',
+  done: 'statusDone',
+}
+
 function authFromSearch(search: string): LoginFormMode | null {
   const value = new URLSearchParams(search).get('auth')
   if (value === 'login' || value === 'register' || value === 'recovery') return value
@@ -65,6 +83,13 @@ export const LandingPage: React.FC = () => {
   const [authMode, setAuthMode] = useState<LoginFormMode | null>(() =>
     authFromSearch(location.search)
   )
+  const [fromCity, setFromCity] = useState('')
+  const [toCity, setToCity] = useState('')
+  const [loadDate, setLoadDate] = useState('')
+  const [hits, setHits] = useState<CargoHit[]>([])
+  const [searching, setSearching] = useState(false)
+  const [searchNote, setSearchNote] = useState('')
+  const [searched, setSearched] = useState(false)
 
   useEffect(() => {
     persistPartnerFromUrl(location.search)
@@ -80,6 +105,44 @@ export const LandingPage: React.FC = () => {
       history.replace({ pathname: '/', search: `?auth=${mode}` })
     },
     [history]
+  )
+
+  const findCargo = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault()
+      const from = fromCity.trim()
+      const to = toCity.trim()
+      if (!from && !to) {
+        setSearched(true)
+        setHits([])
+        setSearchNote(t('searchNeedCity'))
+        return
+      }
+      setSearching(true)
+      setSearchNote('')
+      try {
+        const params = new URLSearchParams()
+        if (from) params.set('from', from)
+        if (to) params.set('to', to)
+        if (loadDate) params.set('date', loadDate)
+        const res = await fetch(`${URL}/public/cargos?${params.toString()}`)
+        const body = await res.json()
+        if (!body?.success) {
+          setHits([])
+          setSearchNote(body?.message || t('searchFailed'))
+        } else {
+          setHits(Array.isArray(body.data) ? body.data : [])
+          setSearchNote('')
+        }
+      } catch {
+        setHits([])
+        setSearchNote(t('searchFailed'))
+      } finally {
+        setSearching(false)
+        setSearched(true)
+      }
+    },
+    [fromCity, toCity, loadDate, t]
   )
 
   const closeAuth = useCallback(() => {
@@ -150,45 +213,85 @@ export const LandingPage: React.FC = () => {
       </div>
 
       <section id="home" className={styles.hero}>
-        <div className={styles.heroMedia} aria-hidden>
-          <div className={styles.heroShade} />
-        </div>
-
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.kicker}>{t('kicker')}</p>
-            <h1 className={styles.heroTitle}>
-              <span className={styles.heroBrand}>PAITZA</span>
-              {' – '}
-              {t('heroTitle')}
-            </h1>
+            <h1 className={styles.heroTitle}>{t('kicker')}</h1>
             <p className={styles.heroLead}>{t('heroLead')}</p>
             <p className={styles.heroSub}>{t('heroSub')}</p>
-            <div className={styles.heroCtas}>
-              <button type="button" className={styles.ctaPrimary} onClick={() => openAuth('login')}>
-                {t('findCargo')}
-                <ArrowRight size={18} strokeWidth={2.25} />
+            <ul className={styles.featureList}>
+              {FEATURES.map(({ icon: Icon, key }) => (
+                <li key={key}>
+                  <span className={styles.featureIcon} aria-hidden>
+                    <Icon size={16} strokeWidth={2.25} />
+                  </span>
+                  {t(key)}
+                </li>
+              ))}
+            </ul>
+            <form className={styles.search} onSubmit={findCargo}>
+              <label className={styles.searchField}>
+                <MapPin size={16} aria-hidden />
+                <input
+                  className={styles.searchInput}
+                  value={fromCity}
+                  onChange={(event) => setFromCity(event.target.value)}
+                  placeholder={t('searchFrom')}
+                  aria-label={t('searchFrom')}
+                />
+              </label>
+              <label className={styles.searchField}>
+                <MapPin size={16} aria-hidden />
+                <input
+                  className={styles.searchInput}
+                  value={toCity}
+                  onChange={(event) => setToCity(event.target.value)}
+                  placeholder={t('searchTo')}
+                  aria-label={t('searchTo')}
+                />
+              </label>
+              <label className={styles.searchField}>
+                <Calendar size={16} aria-hidden />
+                <input
+                  className={styles.searchInput}
+                  type="date"
+                  value={loadDate}
+                  onChange={(event) => setLoadDate(event.target.value)}
+                  aria-label={t('searchDate')}
+                />
+              </label>
+              <button type="submit" className={styles.ctaPrimary} disabled={searching}>
+                <Search size={16} aria-hidden />
+                {searching ? t('searching') : t('findCargo')}
               </button>
-              <button
-                type="button"
-                className={styles.ctaSecondary}
-                onClick={() => openAuth('register')}
-              >
-                {t('becomePartner')}
-              </button>
-            </div>
+            </form>
+            {searched && (
+              <div className={styles.searchResults}>
+                {searchNote && <p className={styles.searchNote}>{searchNote}</p>}
+                {hits.length === 0 && !searchNote && (
+                  <p className={styles.searchNote}>
+                    {t('searchEmpty')}{' '}
+                    <button type="button" className={styles.searchLink} onClick={() => openAuth('register')}>
+                      {t('register')}
+                    </button>
+                  </p>
+                )}
+                {hits.length > 0 && (
+                  <ul className={styles.hitList}>
+                    {hits.map((hit, index) => (
+                      <li key={`${hit.from}-${hit.to}-${hit.date}-${index}`} className={styles.hit}>
+                        <span>{[hit.from, hit.to].filter(Boolean).join(' → ')}</span>
+                        <span>{hit.date || '—'}</span>
+                        <strong>{t(STATUS_KEY[hit.status])}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
-
-          <ul className={styles.featureList}>
-            {FEATURES.map(({ icon: Icon, key }) => (
-              <li key={key}>
-                <span className={styles.featureIcon} aria-hidden>
-                  <Icon size={18} strokeWidth={2} />
-                </span>
-                {t(key)}
-              </li>
-            ))}
-          </ul>
+          <div className={styles.heroVisual} aria-hidden>
+            <div className={styles.heroMedia} />
+          </div>
         </div>
       </section>
 
@@ -282,6 +385,9 @@ export const LandingPage: React.FC = () => {
           </div>
           <div className={styles.footerContacts}>
             <a href="mailto:info@paitza.com">info@paitza.com</a>
+            <Link to="/guide" className={styles.footerLink}>
+              {t('guideLink')}
+            </Link>
             <Link to="/privacy" className={styles.footerLink}>
               {t('privacyLink')}
             </Link>

@@ -8,6 +8,7 @@ import { useAppPlan, useProUnlocked } from '../plan';
 import { isDispatcher, isExecutorRole } from '../Store/roles';
 import { PanelFrame } from '../layout/PanelFrame';
 import panelStyles from '../layout/PanelFrame.module.css';
+import walletStyles from '../components/Settings/components/WalletPage.module.css';
 
 const Cargos = lazy(() => import('../components/Cargos').then((m) => ({ default: m.Cargos })));
 const Works = lazy(() => import('../components/Works').then((m) => ({ default: m.Works })));
@@ -112,20 +113,22 @@ const TariffPage: React.FC = () => {
   return (
     <PanelFrame crumb={t('tariffCrumb', { defaultValue: 'Тариф' })} title={t('tariffTitle', { defaultValue: 'Тариф Basic' })} bare>
       <div className="web-finance-layout">
-        <p>
+        <p className={walletStyles.tariffLead}>
           {unlocked
             ? t('tariffUnlocked', { defaultValue: 'Pro открыт. Переключите тариф в настройках, чтобы видеть заявки Pro, договор и финансы.' })
             : t('tariffLead', { defaultValue: 'Пополните счёт любым способом. После зачисления денег тариф Pro можно включить в настройках.' })}
         </p>
-        {unlocked && (
-          <button type="button" onClick={() => history.push('/settings')}>
-            {t('tariffSettings', { defaultValue: 'Открыть настройки' })}
-          </button>
-        )}
-        <button type="button" onClick={() => loadData()}>
-          {t('tariffRefresh', { defaultValue: 'Проверить зачисление' })}
-        </button>
         <WalletPage onBack={() => history.push('/')} variant="topup" onPaid={() => loadData()} />
+        <div className={walletStyles.tariffActions}>
+          {unlocked && (
+            <button type="button" className={walletStyles.tariffBtn} onClick={() => history.push('/settings')}>
+              {t('tariffSettings', { defaultValue: 'Открыть настройки' })}
+            </button>
+          )}
+          <button type="button" className={walletStyles.tariffBtnGhost} onClick={() => loadData()}>
+            {t('tariffRefresh', { defaultValue: 'Проверить зачисление' })}
+          </button>
+        </div>
       </div>
     </PanelFrame>
   );

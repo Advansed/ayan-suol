@@ -259,14 +259,18 @@
   --height: auto;
   --max-height: 90vh;
   --border-radius: 16px;
-  --box-shadow: 0 16px 48px rgba(26, 31, 46, 0.2);
+  --box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  --background: var(--gvr-bg);
+  --color: var(--gvr-text);
+  color: var(--gvr-text);
 }
 
 .modalShell {
   display: flex;
   flex-direction: column;
   max-height: 90vh;
-  background: #fff;
+  background: var(--gvr-bg);
+  color: var(--gvr-text);
 }
 
 .modalHead {
@@ -307,8 +311,8 @@
   height: 36px;
   border: none;
   border-radius: 50%;
-  background: #f0f3f8;
-  color: var(--gvr-text-secondary, #5c6578);
+  background: var(--gvr-surface);
+  color: var(--gvr-text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,7 +321,8 @@
 }
 
 .modalClose:hover {
-  background: #e6ebf2;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gvr-text);
 }
 
 .modalBody {
