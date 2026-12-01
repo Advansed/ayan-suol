@@ -12,6 +12,7 @@ import { useWorkStore } from '../../components/Works/workStore'
 import { WorkStatus, type WorkInfo } from '../../components/Works/types'
 import { intlLocale } from '../../i18n'
 import { moneySign } from '../../utils/utils'
+import { PanelFrame } from '../../layout/PanelFrame'
 import styles from './HomePage.module.css'
 
 const DONE = new Set<string>([WorkStatus.COMPLETED])
@@ -90,6 +91,7 @@ export const CarrierDesk: React.FC = () => {
   ]
 
   return (
+    <PanelFrame bare>
     <div className={styles.page}>
       <div className={styles.deskHead}>
         <div>
@@ -305,5 +307,6 @@ export const CarrierDesk: React.FC = () => {
         </section>
       </div>
     </div>
+    </PanelFrame>
   )
 }

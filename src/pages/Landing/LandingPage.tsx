@@ -175,6 +175,9 @@ export const LandingPage: React.FC = () => {
                   {t(item.key)}
                 </a>
               ))}
+              <Link to="/guide" className={styles.navLink} onClick={closeMenu}>
+                {t('navGuide')}
+              </Link>
               <Link to="/stats" className={styles.navLink} onClick={closeMenu}>
                 {t('navStats')}
               </Link>

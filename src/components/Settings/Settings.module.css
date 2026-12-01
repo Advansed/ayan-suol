@@ -80,10 +80,14 @@
 /* Вложенный блок согласий */
 .agreementsEmbed {
   margin-top: 0;
-  border: 1px solid var(--gvr-border, #e6ebf2);
+  border: 1px solid var(--gvr-border);
   border-radius: 12px;
   overflow: hidden;
-  background: #f7f9fc;
+  background: var(--gvr-bg);
+}
+
+.agreementsEmbed :global(.cl-blue) {
+  color: var(--gvr-primary);
 }
 
 .walletPreview {

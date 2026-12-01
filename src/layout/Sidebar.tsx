@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { FOOTER_NAV, MAIN_NAV, filterNavByRole, isNavActive, navLabelId } from './navConfig';
 import { useLoginStore } from '../Store/loginStore';
 import { useAppPlan } from '../plan';
@@ -30,7 +30,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ userType, pathname, onNavigate
 
   return (
     <aside className={`${styles.sidebar} ${compact ? styles.compact : ''}`}>
-      <div className={styles.brand}>
+      <Link
+        to="/landing"
+        className={styles.brand}
+        onClick={onNavigate}
+        aria-label={t('toLanding', { defaultValue: 'На сайт' })}
+      >
         <img
           src="/landing/logo.jpg"
           alt=""
@@ -42,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ userType, pathname, onNavigate
           <div className={styles.brandTitle}>ПАЙЦЗА</div>
           <div className={styles.brandSubtitle}>{dispatcher ? t('nav:cabinetDispatcher') : t('brandSubtitle')}</div>
         </div>
-      </div>
+      </Link>
 
       <nav className={styles.nav} aria-label={t('mainMenu')}>
         {main.map((item) => {

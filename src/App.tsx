@@ -163,6 +163,11 @@ const AppContent: React.FC = () => {
             <PrivacyPage />
           </Suspense>
         </Route>
+        <Route exact path="/landing">
+          <Suspense fallback={null}>
+            <LandingPage />
+          </Suspense>
+        </Route>
         <Route exact path="/guide">
           <Suspense fallback={null}>
             <GuidePage />
