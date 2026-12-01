@@ -18,6 +18,8 @@ import {
 } from '../../../Store/companyCountries';
 import { useToast } from '../../Toast';
 
+export type CustomerInfoSection = 'organization' | 'bank' | 'all';
+
 interface CustomerInfoProps {
   companyData: CompanyData | null;
   onSave: (data: Partial<CompanyData>) => Promise<void>;
@@ -25,6 +27,15 @@ interface CustomerInfoProps {
   embedded?: boolean;
   consentSlot?: React.ReactNode;
   footerSlot?: React.ReactNode;
+  /** Какой блок показывать (по умолчанию всё) */
+  section?: CustomerInfoSection;
+  /** Скрыть нижнюю кнопку — сохранить через внешнюю кнопку form={formId} */
+  hideSaveButton?: boolean;
+  saveLabel?: string;
+  /** id формы для внешней кнопки type=submit form={formId} */
+  formId?: string;
+  /** Вызывается после успешного сохранения (например закрыть модалку) */
+  onSaved?: () => void;
 }
 
 type FormState = Required<
@@ -111,11 +122,17 @@ export const CustomerInfo: React.FC<CustomerInfoProps> = ({
   embedded = false,
   consentSlot,
   footerSlot,
+  section = 'all',
+  hideSaveButton = false,
+  saveLabel,
+  formId,
+  onSaved,
 }) => {
   const { t, i18n } = useTranslation('settings');
   const toast = useToast();
   const [form, setForm] = useState<FormState>(() => toForm(companyData));
   const [showIntermediary, setShowIntermediary] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!companyData) return;
@@ -123,6 +140,9 @@ export const CustomerInfo: React.FC<CustomerInfoProps> = ({
     setForm(next);
     if (next.intermediary_bank_name || next.intermediary_bank_swift) setShowIntermediary(true);
   }, [companyData]);
+
+  const showOrg = section === 'all' || section === 'organization';
+  const showBank = section === 'all' || section === 'bank';
 
   const isRu = form.country_code === 'RU';
   const country = findCompanyCountry(form.country_code);
@@ -141,12 +161,16 @@ export const CustomerInfo: React.FC<CustomerInfoProps> = ({
     setForm((prev) => ({ ...prev, country_code: next.code, currency: next.currency }));
   };
 
-  const validate = (): string | null => {
+  const validateOrg = (): string | null => {
     if (!form.name.trim()) return t('nameRequired');
     if (!form.tax_number.trim()) return t('taxRequired', { label: country.taxLabel });
     if (!/^[A-Z]{2}$/.test(form.country_code)) return t('countryCodeError');
     if (isRu && !/^(\d{10}|\d{12})$/.test(form.tax_number)) return t('innError');
     if (form.duns && !/^\d{9}$/.test(form.duns)) return t('dunsError');
+    return null;
+  };
+
+  const validateBank = (): string | null => {
     const iban = form.iban.replace(/\s+/g, '').toUpperCase();
     if (iban && !IBAN_RE.test(iban)) return t('ibanError');
     const swift = form.swift_bic.replace(/\s+/g, '').toUpperCase();
@@ -156,27 +180,54 @@ export const CustomerInfo: React.FC<CustomerInfoProps> = ({
     return null;
   };
 
+  const validate = (): string | null => {
+    if (showOrg) {
+      const orgError = validateOrg();
+      if (orgError) return orgError;
+    } else if (showBank) {
+      // Банк без организации: проверяем, что базовые реквизиты уже есть
+      const orgError = validateOrg();
+      if (orgError) return t('orgCardHint');
+    }
+    if (showBank || section === 'all') {
+      const bankError = validateBank();
+      if (bankError) return bankError;
+    }
+    return null;
+  };
+
   const handleSave = async () => {
     const error = validate();
     if (error) {
       toast.error(error);
       return;
     }
-    await onSave(
-      toSetCompanyPayload({
-        ...form,
-        guid: companyData?.guid,
-        tax_number_2: isRu && !isLegal ? '' : form.tax_number_2,
-        payout_type: companyData?.payout_type,
-        card_number_mask: companyData?.card_number_mask,
-      })
-    );
+    setSaving(true);
+    try {
+      await onSave(
+        toSetCompanyPayload({
+          ...form,
+          guid: companyData?.guid,
+          tax_number_2: isRu && !isLegal ? '' : form.tax_number_2,
+          payout_type: companyData?.payout_type,
+          card_number_mask: companyData?.card_number_mask,
+        })
+      );
+      onSaved?.();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const text = (
     key: TextKey,
     label: string,
-    opts: { placeholder?: string; format?: (v: string) => string; inputMode?: 'numeric' | 'email' | 'tel' | 'text' } = {}
+    opts: {
+      placeholder?: string;
+      format?: (v: string) => string;
+      inputMode?: 'numeric' | 'email' | 'tel' | 'text';
+      hint?: string;
+    } = {}
   ) => (
     <div className={styles.field}>
       <label className={styles.label}>{label}</label>
@@ -188,186 +239,257 @@ export const CustomerInfo: React.FC<CustomerInfoProps> = ({
         onChange={(e) => set(key, opts.format ? opts.format(e.target.value) : e.target.value)}
         placeholder={opts.placeholder}
       />
+      {opts.hint ? <p className={styles.fieldHint}>{opts.hint}</p> : null}
     </div>
   );
 
-  const fields = (
-    <>
-      {consentSlot}
+  const orgFields = showOrg ? (
+    <div className={styles.formFields}>
+      <div className={styles.fieldRow}>
+        <div className={styles.field}>
+          <label className={styles.label}>{t('country')}</label>
+          <select
+            className={styles.input}
+            value={isKnownCountry ? form.country_code : OTHER_OPTION}
+            onChange={(e) => handleCountryChange(e.target.value)}
+          >
+            {COMPANY_COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.name}
+              </option>
+            ))}
+            <option value={OTHER_OPTION}>{t('otherCountry')}</option>
+          </select>
+          <p className={styles.fieldHint}>{t('hintCountry')}</p>
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label}>{t('companyType')}</label>
+          <select
+            className={styles.input}
+            value={form.company_type}
+            onChange={(e) => set('company_type', Number(e.target.value))}
+          >
+            {Object.values(COMPANY_TYPES).map((type) => (
+              <option key={type} value={type}>
+                {companyTypeLabel(type, i18n.language)}
+              </option>
+            ))}
+          </select>
+          <p className={styles.fieldHint}>{t('hintCompanyType')}</p>
+        </div>
+      </div>
 
+      <div className={styles.fieldRow}>
+        {!isKnownCountry
+          ? text('country_code', t('countryCode'), { placeholder: 'US', format: letters2 })
+          : null}
+        <div className={styles.field}>
+          <label className={styles.label}>{t('currency')}</label>
+          <select
+            className={styles.input}
+            value={form.currency}
+            onChange={(e) => set('currency', e.target.value)}
+          >
+            {(COMPANY_CURRENCIES.includes(form.currency)
+              ? COMPANY_CURRENCIES
+              : [form.currency, ...COMPANY_CURRENCIES]
+            ).map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <p className={styles.fieldHint}>{t('hintCurrency')}</p>
+        </div>
+      </div>
+
+      {isRu ? (
+        <>
+          <div className={styles.fieldRow}>
+            {text('tax_number', t('inn'), {
+              placeholder: t('innPh'),
+              format: digits(12),
+              inputMode: 'numeric',
+              hint: t('hintTax'),
+            })}
+            {isLegal
+              ? text('tax_number_2', t('kpp'), { placeholder: '9', format: digits(9), inputMode: 'numeric' })
+              : text('reg_number', t('ogrnip'), { placeholder: '15', format: digits(15), inputMode: 'numeric' })}
+          </div>
+          {text('name', t('companyName'), {
+            placeholder: isLegal ? t('companyName') : t('fullNamePh'),
+            hint: t('hintCompanyName'),
+          })}
+          <div className={styles.fieldRow}>
+            {text('short_name', t('shortName'), { placeholder: t('companyName') })}
+            {isLegal
+              ? text('reg_number', t('ogrn'), { placeholder: '13', format: digits(15), inputMode: 'numeric' })
+              : null}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.fieldRow}>
+            {text('tax_number', country.taxLabel, {
+              placeholder: t('taxPh'),
+              format: upperCode(32),
+              hint: t('hintTax'),
+            })}
+            {text('tax_number_2', country.tax2Label, { placeholder: t('optional'), format: upperCode(32) })}
+          </div>
+          <div className={styles.fieldRow}>
+            {text('reg_number', country.regLabel, { placeholder: t('regNumberPh'), format: upperCode(32) })}
+            {text('duns', 'DUNS', { placeholder: '9', format: digits(9), inputMode: 'numeric' })}
+          </div>
+          {text('name', t('companyName'), { placeholder: t('companyName'), hint: t('hintCompanyName') })}
+          <div className={styles.fieldRow}>
+            {text('short_name', t('shortName'))}
+            {text('name_en', t('nameEn'), { placeholder: 'Company Ltd.' })}
+          </div>
+        </>
+      )}
+
+      {text('address', t('legalAddress'), { placeholder: t('addressPh'), hint: t('hintAddress') })}
+      <div className={styles.fieldRow}>
+        {text('postal_address', t('postalAddress'))}
+        {!isRu ? text('address_en', t('addressEn'), { placeholder: 'Street, city, country' }) : null}
+      </div>
+
+      <div className={styles.fieldRow}>
+        {text('basis', t('basis'), { placeholder: t('basisPh'), hint: t('hintBasis') })}
+        {text('description', t('representative'), { placeholder: t('fullName') })}
+      </div>
+
+      <div className={styles.fieldRow}>
+        {text('phone', t('phone', { ns: 'drivers' }), { placeholder: '+7…', inputMode: 'tel' })}
+        {text('email', 'Email', { placeholder: 'mail@company.com', inputMode: 'email' })}
+      </div>
+    </div>
+  ) : null;
+
+  const bankFields = showBank ? (
+    <div className={showOrg ? styles.sectionDivider : undefined}>
+      {showOrg ? <p className={styles.sectionLabel}>{t('bankDetails')}</p> : null}
+      <p className={styles.fieldHint}>{isRu ? t('hintBankRu') : t('hintBankIntl')}</p>
       <div className={styles.formFields}>
-        <div className={styles.fieldRow}>
-          <div className={styles.field}>
-            <label className={styles.label}>{t('country')}</label>
-            <select
-              className={styles.input}
-              value={isKnownCountry ? form.country_code : OTHER_OPTION}
-              onChange={(e) => handleCountryChange(e.target.value)}
-            >
-              {COMPANY_COUNTRIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-              <option value={OTHER_OPTION}>{t('otherCountry')}</option>
-            </select>
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>{t('companyType')}</label>
-            <select
-              className={styles.input}
-              value={form.company_type}
-              onChange={(e) => set('company_type', Number(e.target.value))}
-            >
-              {Object.values(COMPANY_TYPES).map((type) => (
-                <option key={type} value={type}>
-                  {companyTypeLabel(type, i18n.language)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className={styles.fieldRow}>
-          {!isKnownCountry
-            ? text('country_code', t('countryCode'), { placeholder: 'US', format: letters2 })
-            : null}
-          <div className={styles.field}>
-            <label className={styles.label}>{t('currency')}</label>
-            <select
-              className={styles.input}
-              value={form.currency}
-              onChange={(e) => set('currency', e.target.value)}
-            >
-              {(COMPANY_CURRENCIES.includes(form.currency)
-                ? COMPANY_CURRENCIES
-                : [form.currency, ...COMPANY_CURRENCIES]
-              ).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
         {isRu ? (
           <>
             <div className={styles.fieldRow}>
-              {text('tax_number', t('inn'), { placeholder: t('innPh'), format: digits(12), inputMode: 'numeric' })}
-              {isLegal
-                ? text('tax_number_2', t('kpp'), { placeholder: '9', format: digits(9), inputMode: 'numeric' })
-                : text('reg_number', t('ogrnip'), { placeholder: '15', format: digits(15), inputMode: 'numeric' })}
+              {text('local_bank_code', 'BIK', { placeholder: '044525225', format: digits(9), inputMode: 'numeric' })}
+              {text('bank_name', t('bank'), { placeholder: t('bankNamePh') })}
             </div>
-            {text('name', t('companyName'), { placeholder: isLegal ? t('companyName') : t('fullNamePh') })}
             <div className={styles.fieldRow}>
-              {text('short_name', t('shortName'), { placeholder: t('companyName') })}
-              {isLegal
-                ? text('reg_number', t('ogrn'), { placeholder: '13', format: digits(15), inputMode: 'numeric' })
-                : null}
+              {text('intermediary_bank_account', t('corrAccount'), {
+                placeholder: '30101…',
+                format: digits(20),
+                inputMode: 'numeric',
+              })}
+              {text('bank_account', t('account'), {
+                placeholder: '40702…',
+                format: digits(20),
+                inputMode: 'numeric',
+              })}
             </div>
           </>
         ) : (
           <>
+            {text('bank_beneficiary_name', t('beneficiary'), { placeholder: t('beneficiaryPh') })}
             <div className={styles.fieldRow}>
-              {text('tax_number', country.taxLabel, { placeholder: t('taxPh'), format: upperCode(32) })}
-              {text('tax_number_2', country.tax2Label, { placeholder: t('optional'), format: upperCode(32) })}
+              {text('bank_name', t('bank'), { placeholder: 'Bank name' })}
+              {text('bank_country_code', t('bankCountry'), { placeholder: 'CN', format: letters2 })}
+            </div>
+            {text('bank_address', t('bankAddress'))}
+            <div className={styles.fieldRow}>
+              {text('iban', 'IBAN', {
+                placeholder: 'DE89 3704 0044 0532 0130 00',
+                format: (v) => v.toUpperCase().slice(0, 42),
+              })}
+              {text('bank_account', t('accountNumber'), {
+                placeholder: t('noIban'),
+                format: (v) => v.slice(0, 50),
+              })}
             </div>
             <div className={styles.fieldRow}>
-              {text('reg_number', country.regLabel, { placeholder: t('regNumberPh'), format: upperCode(32) })}
-              {text('duns', 'DUNS', { placeholder: '9', format: digits(9), inputMode: 'numeric' })}
+              {text('swift_bic', 'SWIFT / BIC', { placeholder: t('swiftPh'), format: upperCode(11) })}
+              {text('local_bank_code', t('localBankCode'), {
+                placeholder: 'Sort code, routing…',
+                format: (v) => v.slice(0, 32),
+              })}
             </div>
-            {text('name', t('companyName'), { placeholder: t('companyName') })}
-            <div className={styles.fieldRow}>
-              {text('short_name', t('shortName'))}
-              {text('name_en', t('nameEn'), { placeholder: 'Company Ltd.' })}
-            </div>
-          </>
-        )}
 
-        {text('address', t('legalAddress'), { placeholder: t('addressPh') })}
-        <div className={styles.fieldRow}>
-          {text('postal_address', t('postalAddress'))}
-          {!isRu ? text('address_en', t('addressEn'), { placeholder: 'Street, city, country' }) : null}
-        </div>
-
-        <div className={styles.fieldRow}>
-          {text('basis', t('basis'), { placeholder: t('basisPh') })}
-          {text('description', t('representative'), { placeholder: t('fullName') })}
-        </div>
-
-        <div className={styles.fieldRow}>
-          {text('phone', t('phone', { ns: 'drivers' }), { placeholder: '+7…', inputMode: 'tel' })}
-          {text('email', 'Email', { placeholder: 'mail@company.com', inputMode: 'email' })}
-        </div>
-
-        <div className={styles.sectionDivider}>
-          <p className={styles.sectionLabel}>{t('bankDetails')}</p>
-          <div className={styles.formFields}>
-            {isRu ? (
+            {showIntermediary ? (
               <>
+                <p className={styles.sectionLabel}>{t('intermediary')}</p>
+                {text('intermediary_bank_name', t('intermediaryName'))}
                 <div className={styles.fieldRow}>
-                  {text('local_bank_code', 'BIK', { placeholder: '044525225', format: digits(9), inputMode: 'numeric' })}
-                  {text('bank_name', t('bank'), { placeholder: t('bankNamePh') })}
-                </div>
-                <div className={styles.fieldRow}>
-                  {text('intermediary_bank_account', t('corrAccount'), { placeholder: '30101…', format: digits(20), inputMode: 'numeric' })}
-                  {text('bank_account', t('account'), { placeholder: '40702…', format: digits(20), inputMode: 'numeric' })}
+                  {text('intermediary_bank_swift', t('intermediarySwift'), { format: upperCode(11) })}
+                  {text('intermediary_bank_account', t('intermediaryAccount'), {
+                    format: (v) => v.slice(0, 50),
+                  })}
                 </div>
               </>
             ) : (
-              <>
-                {text('bank_beneficiary_name', t('beneficiary'), { placeholder: t('beneficiaryPh') })}
-                <div className={styles.fieldRow}>
-                  {text('bank_name', t('bank'), { placeholder: 'Bank name' })}
-                  {text('bank_country_code', t('bankCountry'), { placeholder: 'CN', format: letters2 })}
-                </div>
-                {text('bank_address', t('bankAddress'))}
-                <div className={styles.fieldRow}>
-                  {text('iban', 'IBAN', { placeholder: 'DE89 3704 0044 0532 0130 00', format: (v) => v.toUpperCase().slice(0, 42) })}
-                  {text('bank_account', t('accountNumber'), { placeholder: t('noIban'), format: (v) => v.slice(0, 50) })}
-                </div>
-                <div className={styles.fieldRow}>
-                  {text('swift_bic', 'SWIFT / BIC', { placeholder: t('swiftPh'), format: upperCode(11) })}
-                  {text('local_bank_code', t('localBankCode'), { placeholder: 'Sort code, routing…', format: (v) => v.slice(0, 32) })}
-                </div>
-
-                {showIntermediary ? (
-                  <>
-                    <p className={styles.sectionLabel}>{t('intermediary')}</p>
-                    {text('intermediary_bank_name', t('intermediaryName'))}
-                    <div className={styles.fieldRow}>
-                      {text('intermediary_bank_swift', t('intermediarySwift'), { format: upperCode(11) })}
-                      {text('intermediary_bank_account', t('intermediaryAccount'), { format: (v) => v.slice(0, 50) })}
-                    </div>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.consentTextLink}
-                    onClick={() => setShowIntermediary(true)}
-                  >
-                    + {t('addIntermediary')}
-                  </button>
-                )}
-              </>
+              <button
+                type="button"
+                className={styles.consentTextLink}
+                onClick={() => setShowIntermediary(true)}
+              >
+                + {t('addIntermediary')}
+              </button>
             )}
-          </div>
-        </div>
+          </>
+        )}
       </div>
+    </div>
+  ) : null;
 
-      <div className={styles.cardFooter}>
-        {footerSlot}
-        <IonButton color="primary" className={styles.saveBtn} onClick={handleSave}>
-          {t('saveOrg')}
-        </IonButton>
-      </div>
+  const body = (
+    <>
+      {consentSlot}
+      {orgFields}
+      {bankFields}
     </>
   );
 
-  if (embedded) {
-    return <div className={styles.embeddedBody}>{fields}</div>;
-  }
+  const footer = !hideSaveButton ? (
+    <div className={styles.cardFooter}>
+      {footerSlot}
+      <IonButton
+        color="primary"
+        className={styles.saveBtn}
+        onClick={() => void handleSave()}
+        disabled={saving}
+      >
+        {saveLabel || (section === 'bank' ? t('saveBank') : t('saveOrg'))}
+      </IonButton>
+    </div>
+  ) : footerSlot ? (
+    <div className={styles.cardFooter}>{footerSlot}</div>
+  ) : null;
 
-  return <div className={styles.card}>{fields}</div>;
+  const wrapped = formId ? (
+    <form
+      id={formId}
+      className={embedded ? styles.embeddedBody : styles.card}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void handleSave();
+      }}
+    >
+      {body}
+      {footer}
+    </form>
+  ) : embedded ? (
+    <div className={styles.embeddedBody}>
+      {body}
+      {footer}
+    </div>
+  ) : (
+    <div className={styles.card}>
+      {body}
+      {footer}
+    </div>
+  );
+
+  return wrapped;
 };

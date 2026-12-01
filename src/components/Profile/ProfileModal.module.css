@@ -1,0 +1,131 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(7, 17, 28, 0.72);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  background: var(--gvr-bg);
+  border: 1px solid var(--gvr-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  padding: 22px 24px 20px;
+  color: var(--gvr-text);
+}
+
+.dialogWide {
+  max-width: 640px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gvr-text);
+}
+
+.sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--gvr-text-secondary);
+}
+
+.close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gvr-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--gvr-surface);
+  color: var(--gvr-text);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gvr-border);
+}
+
+.submit,
+.cancel {
+  height: 46px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit {
+  border: none;
+  background: var(--gvr-primary);
+  color: var(--gvr-primary-ink);
+  box-shadow: 0 8px 18px rgba(46, 229, 154, 0.22);
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--gvr-primary-hover);
+}
+
+.submit:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.cancel {
+  min-width: 110px;
+  padding: 0 18px;
+  border: 1px solid var(--gvr-border);
+  background: var(--gvr-surface);
+  color: var(--gvr-text);
+}
+
+.cancel:hover {
+  background: var(--gvr-bg);
+  border-color: var(--gvr-border-strong);
+}
+
+@media (max-width: 560px) {
+  .dialog {
+    padding: 18px 16px 16px;
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+  }
+
+  .cancel {
+    min-width: 0;
+  }
+}
