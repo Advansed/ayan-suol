@@ -35,6 +35,7 @@ import { PartnersPage } from './pages/Partners/PartnersPage';
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
 const GuidePage = lazy(() => import('./pages/Guide/GuidePage'));
 const AccountDeletionPage = lazy(() => import('./pages/AccountDeletion/AccountDeletionPage'));
+const CalculatorPage = lazy(() => import('./pages/Calculator/CalculatorPage'));
 const PublicStatsPage = lazy(() => import('./pages/Landing/PublicStatsPage'));
 
 const FeedPage = lazy(() => import('./pages/RoutePages').then((m) => ({ default: m.FeedPage })));
@@ -166,6 +167,11 @@ const AppContent: React.FC = () => {
         <Route exact path="/landing">
           <Suspense fallback={null}>
             <LandingPage />
+          </Suspense>
+        </Route>
+        <Route exact path="/calculator">
+          <Suspense fallback={null}>
+            <CalculatorPage />
           </Suspense>
         </Route>
         <Route exact path="/guide">

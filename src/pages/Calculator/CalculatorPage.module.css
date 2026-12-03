@@ -1,0 +1,74 @@
+.page {
+  --landing-font: 'Manrope', 'Segoe UI', sans-serif;
+  --landing-display: 'Sora', 'Manrope', sans-serif;
+  --ink: #e8f0f8;
+  --muted: #8ea3bb;
+  --line: rgba(140, 176, 204, 0.18);
+  --card: #122033;
+  --green: #2ee59a;
+  --green-ink: #042216;
+  min-height: 100%;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--gvr-bg, #07111c);
+  color: var(--ink);
+  font-family: var(--landing-font);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(7, 17, 28, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.headerInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--landing-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.brandLogo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back:hover {
+  color: #5cf0b4;
+}

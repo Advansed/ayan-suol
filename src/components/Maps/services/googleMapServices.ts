@@ -76,6 +76,10 @@ function circleIcon(color: string, scale = 8) {
   };
 }
 
+function stopLabel(text: string) {
+  return { text, color: '#ffffff', fontSize: '11px', fontWeight: '700' };
+}
+
 function alongLine(points: LatLng[], progress: number): LatLng {
   if (!points.length) return MAPS_CONFIG.defaultCenter;
   const t = Math.min(1, Math.max(0, progress));
@@ -417,20 +421,26 @@ export async function createRoute(
     new window.google.maps.Marker({
       position: from,
       map: instance.map,
-      icon: circleIcon('#dc2626'),
+      icon: circleIcon('#dc2626', 11),
+      label: stopLabel('A'),
+      zIndex: 10,
     }),
     ...stops.map(
-      (point) =>
+      (point, index) =>
         new window.google.maps.Marker({
           position: point,
           map: instance.map,
-          icon: circleIcon('#2563eb', 6),
+          icon: circleIcon('#2563eb', 10),
+          label: stopLabel(String(index + 1)),
+          zIndex: 10,
         })
     ),
     new window.google.maps.Marker({
       position: to,
       map: instance.map,
-      icon: circleIcon('#16a34a'),
+      icon: circleIcon('#16a34a', 11),
+      label: stopLabel('B'),
+      zIndex: 10,
     })
   );
   const points = [from, ...stops, to];
